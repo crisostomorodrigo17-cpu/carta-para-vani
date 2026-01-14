@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carta 💗</title>
+  <style>
+    :root{
+      --bg:#ffd6df;
+      --panel:#ffe6ec;
+      --shadow:0 18px 45px rgba(0,0,0,.12);
+      --pink:#ff6fa3;
+      --spotify:#1db954;
+    }
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      background:var(--bg);
+      font-family: system-ui, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+
+    #hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .heart{
+      position:absolute;
+      top:-40px;
+      font-size:18px;
+      opacity:.75;
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(110vh) translateX(var(--drift));
+        opacity:.15;
+      }
+    }
+
+    .layout{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:grid;
+      grid-template-columns: 1fr minmax(220px, 40vw) 1fr;
+      gap:24px;
+      padding:48px 6vw;
+      align-items:center;
+    }
+    .slot{ display:flex; justify-content:flex-start; }
+    .slot.right{ justify-content:flex-end; }
+
+    .panel{
+      width:380px;
+      height:360px;
+      background:var(--panel);
+      border-radius:26px;
+      padding:28px;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+
+    .btn{
+      background:var(--pink);
+      color:white;
+      border:none;
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .note{ font-size:13px; opacity:.75; text-align:center; }
+
+    .status{
+      font-size:12px;
+      opacity:.75;
+      background: rgba(255,255,255,.7);
+      border-radius:12px;
+      padding:8px 10px;
+      width:100%;
+      text-align:center;
+    }
+
+    .letter{
+      width:100%;
+      background:white;
+      padding:14px 16px;
+      border-radius:14px;
+      opacity:0;
+      transform:translateY(10px);
+      transition:.4s;
+      text-align:center;
+    }
+    .letter.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    .spotify{
+      width:170px;
+      height:170px;
+      background:var(--spotify);
+      border-radius:22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      text-decoration:none;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    @media(max-width:860px){
+      .layout{ grid-template-columns:1fr; }
+      .slot,.slot.right{ justify-content:center; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="hearts"></div>
+
+<main class="layout">
+
+  <section class="slot">
+    <div class="panel">
+      <button class="btn" id="openBtn">Abre aquí linda</button>
+      <div class="note"></div>
+      <div class="status" id="status">…</div>
+      <div class="letter" id="letter">Bueno queria hacerte esto porque sinceramente es en algo que yo estudio y es por eso en la cual yo te describo esto porque te amo porque quiero siempre que sepas , la felicidad que me transmites asi mismo como tambien quiero que sepas que tienes a alguien que esta orgulloso de ti por la persona que eres, esa grandeza tuya de no rendirte , seguir a pesar de los obstaculos que haz tenido antes de conocerme , pero eso se acabo , ya no estaras sola aqui estare yo para , protegerte,cuidarte y sobre todo amarte, habra momentos de obstaculos , pero todo lo quiero resolver contigo,juntos nada solo ni sola , gracias por llegar a mi vida y mejorarlo todo vania te amo mucho eres una gran mujer, bueno.. mi mujer💗</div>
+    </div>
+  </section>
+
+  <section></section>
+
+  <section class="slot right">
+    <div class="panel">
+      <a class="spotify" href="https://open.spotify.com/playlist/2HO5xjKemV0blR0OU80Mh0?si=l8KjWT8IQiCZY7bp-Obm-w" target="_blank">Spotify</a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const statusEl = document.getElementById("status");
+  const musica = new Audio("cancion.mp3");
+  musica.loop = true;
+  musica.volume = 0.6;
+
+  musica.addEventListener("playing", () => statusEl.textContent = "Estado: sonando ✅");
+  musica.addEventListener("pause",   () => statusEl.textContent = "Estado: pausado ⏸️");
+  musica.addEventListener("error",   () => statusEl.textContent = "Estado: ERROR leyendo cancion.mp3");
+
+  const btn = document.getElementById("openBtn");
+  const letter = document.getElementById("letter");
+
+  btn.addEventListener("click", () => {
+    const isOpen = letter.classList.toggle("show");
+
+    if (isOpen) {
+      musica.play().catch(e=>{
+        statusEl.textContent = "Estado: Brave bloqueó o no pudo reproducir (abre consola F12)";
+        console.log(e);
+      });
+    } else {
+      musica.pause();
+      musica.currentTime = 0;
+    }
+  });
+
+  const hearts = document.getElementById("hearts");
+  const emojis = ["💗","💖","💘","💝","💕"];
+  function spawnHeart(){
+    const h = document.createElement("div");
+    h.className="heart";
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left = Math.random()*100 + "vw";
+    h.style.fontSize = (14 + Math.random()*12) + "px";
+    h.style.setProperty("--drift",(Math.random()*60-30)+"px");
+    h.style.animationDuration = (4 + Math.random()*4) + "s";
+    hearts.appendChild(h);
+    h.addEventListener("animationend",()=>h.remove());
+  }
+  setInterval(spawnHeart,220);
+</script>
+
+</body>
+</html>
